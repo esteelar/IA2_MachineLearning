@@ -1,0 +1,7 @@
+modelos/
+resultados.mat
+*.asv
+*.autosave
+*.mex*
+slprj/
+.DS_Store
