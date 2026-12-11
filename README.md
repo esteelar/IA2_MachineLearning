@@ -17,21 +17,29 @@ Cuatro clasificadores (KNN, Naive Bayes, MLP y CNN) en MATLAB sobre un subconjun
 ```
 ├── README.md
 ├── .gitignore
-├── plantilla_base.m          plantilla común: copiar para cada ejercicio
-├── ex1_knn.m … ex4_cnn.m     un script por ejercicio (Fase 1)
+├── plantilla_base.m          plantilla común: copiar dentro de la carpeta de cada ejercicio
 ├── fase2_reentrenar.m        reentrena los 4 modelos con las 12.000 imágenes
 ├── fase3_predecir.m          predice sobre cifar_test.mat y genera resultados.mat
+├── Trabajo_2.docx            decisiones metodológicas y normas del equipo
 │
 ├── data/
 │   ├── cifar_subset.mat      dataset (12000×32×32×3 uint8)
 │   ├── particion.mat         índices oficiales Train/Val/Test (semilla 42)
-│   └── cifar_test.mat        test final sin etiquetas (la tendremos en enero)
+│   └── cifar_test.mat        test final sin etiquetas (se publica 24 h antes del examen)
 ├── utils/
 │   ├── cargar_datos.m        carga, normaliza a [0, 1] y parte los datos
-│   └── evaluar.m             métricas y matriz de confusión
-└── resultados/
-    ├── ex1_knn/ … ex4_cnn/   figuras .png, salida de consola .txt, tablas .csv
+│   └── evaluar.m             métricas y matriz de confusión (proporcionado por el profesorado)
+│
+├── ex1_knn/                  (misma estructura, prefijo ex2_)
+│   └── resultados/           figuras .png, salida de consola .txt, tablas .csv
+├── ex2_bayes/                (misma estructura, prefijo ex2_)
+│   └── resultados/           figuras .png, salida de consola .txt, tablas .csv
+├── ex3_mlp/                  (misma estructura, prefijo ex3_)
+│   └── resultados/           figuras .png, salida de consola .txt, tablas .csv
+└── ex4_cnn/                  (misma estructura, prefijo ex4_)
+    └── resultados/           figuras .png, salida de consola .txt, tablas .csv
 ```
+
 
 ## Requisitos
 
@@ -45,7 +53,7 @@ Cuatro clasificadores (KNN, Naive Bayes, MLP y CNN) en MATLAB sobre un subconjun
 
 ## Cómo ejecutar
 
-1. Clona el repo y abre en MATLAB **la carpeta raíz** como carpeta actual. Los scripts hacen `addpath('utils')` con una ruta relativa, así que no funcionan si se ejecutan desde otra carpeta.
+1. Clona el repo y abre en MATLAB la carpeta correcta como carpeta actual: **la carpeta del ejercicio** (por ejemplo, `ex3_mlp/`) para trabajar en un ejercicio, o **la raíz** para la plantilla y las Fases 2 y 3. Los scripts buscan `utils/` con rutas relativas y no funcionan desde otra carpeta.
 2. Ejecuta `plantilla_base.m`. Si todo está bien, se para con el mensaje *"Plantilla conectada correctamente…"*. Si en cambio sale el error de checksum, no estás usando el `particion.mat` oficial.
 3. Orden del trabajo:
 
@@ -53,25 +61,25 @@ Cuatro clasificadores (KNN, Naive Bayes, MLP y CNN) en MATLAB sobre un subconjun
 | Fase | Qué se hace | Scripts | Para qué |
 |---|---|---|---|
 | 1 | Selección de modelos en Validation y evaluación **una sola vez** en Test (70/15/15) | `ex1_knn.m` … `ex4_cnn.m` | Memoria (70 %) |
-| 2 | Reentrenamiento con las 12.000 imágenes usando la configuración congelada | `fase2_reentrenar.m` | — |
+| 2 | Reentrenamiento con las 12.000 imágenes con los hiperparámetros ya fijados (escritos directamente en el script) | `fase2_reentrenar.m` | — |
 | 3 | Predicción sobre `cifar_test.mat` | `fase3_predecir.m` → `resultados.mat` | Entrega (30 %) |
 
 ## Normas del equipo
 
-Están resumidas aquí. El detalle y la justificación están en el documento de decisiones del Drive.
+Están resumidas aquí. El detalle y la justificación están en `Trabajo_2.docx`.
 
 - **No se tocan** `utils/cargar_datos.m`, `utils/evaluar.m`, `data/particion.mat` ni `data/cifar_subset.mat`. Si hace falta cambiar algo de ellos, se decide en equipo y se hace en un commit aparte.
-- Cada ejercicio parte de una **copia de `plantilla_base.m`**. Usa `formato = 'plano'` para KNN, Bayes y MLP, y `'imagen'` para la CNN. Tu código va solo en el bloque 2, y `evaluar.m` se llama una sola vez, al final, sobre Test.
+- Cada ejercicio tiene su carpeta `exN_*/`, todas las funciones del ejercicio van en esa misma carpeta, son una **copia de `plantilla_base.m`**, y su nombre empieza por el número del ejercicio (`ex1_`, `ex2_`, `ex3_`, `ex4_`; por ejemplo, `ex3_entrenar.m`): las Fases 2 y 3 añaden las cuatro carpetas al path, y dos funciones con el mismo nombre chocarían. Usa `formato = 'plano'` para KNN, Bayes y MLP, y `'imagen'` para la CNN. Tu código va solo en el bloque 2, y `evaluar.m` se llama una sola vez, al final, sobre Test.
 - Los hiperparámetros se eligen **solo con Validation**. Para elegir se mira la accuracy. Precision, Recall y F1 sirven para analizar los errores.
 - Una diferencia de menos de ~2 pp cuenta como empate, y en caso de empate gana el modelo más simple. En MLP y CNN, las configuraciones finalistas se repiten con las semillas 42, 43 y 44.
 - El **PCA se ajusta solo sobre `X_train`**, y Validation y Test se proyectan con `mu` y `coeff`.
 - Las etiquetas categóricas se crean con `categorical(y, 1:6)`, porque `evaluar.m` exige categorías `'1'`…`'6'`.
-- Antes de pedir código a un asistente de IA, pásale el documento de decisiones, el enunciado de tu ejercicio y `plantilla_base.m`.
+- Antes de pedir código a un asistente de IA, pásale el link del repositorio, el enunciado de tu ejercicio y `plantilla_base.m`.
 
 ## Qué subir de cada ejercicio
 
-- El script `exN_*.m`, que tiene que ejecutarse sin errores desde la raíz.
-- En `resultados/exN_*/`: la tabla y las gráficas de validación, la salida de consola de `evaluar.m`, la matriz de confusión en `.png` y los tiempos de entrenamiento e inferencia.
+- La carpeta `exN_*/` con los scripts. Todo tiene que ejecutarse sin errores con esa carpeta como carpeta actual.
+- En `exN_*/resultados/`: la tabla y las gráficas de validación, la salida de consola de `evaluar.m`, la matriz de confusión en `.png` y los tiempos de entrenamiento e inferencia.
 - La configuración congelada del modelo final, incluido `MaxEpochs` en MLP y CNN, añadida en tu bloque de `fase2_reentrenar.m` con un comentario que indique de qué tabla o figura de la memoria sale cada valor.
 
 ## Entrega final (`resultados.mat`)

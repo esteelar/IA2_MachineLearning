@@ -11,3 +11,6 @@
 %     orden original de las imagenes.
  
 clear; clc; close all;
+
+addpath('utils');
+addpath('ex1_knn', 'ex2_bayes', 'ex3_mlp', 'ex4_cnn'); % funciones de los ejercicios
