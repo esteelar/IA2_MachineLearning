@@ -1,0 +1,20 @@
+=== TABLA COMPARATIVA FINAL (TAREA 5: k = 7) ===
+Variante               Acc_Val (%)    Acc_Test (%)   Tiempo Test (s) 
+--------------------------------------------------------------------
+Sin PCA (3072 dims)    37.67        % 38.06        % 67.469          
+Con PCA (50 dims)      42.83        % 43.61        % 0.982            (PCA: 17.81 s)
+
+=== EVALUACION OFICIAL EN TEST: KNN (k = 7, PCA = 50) ===
+
+Accuracy global: 0.4361
+Macro precision/recall/F1: 0.488 / 0.436 / 0.428
+
+Clase        Precision  Recall     F1         Soporte 
+airplane     0.501      0.740      0.598      300     
+automobile   0.784      0.447      0.569      300     
+bird         0.304      0.490      0.375      300     
+cat          0.468      0.247      0.323      300     
+deer         0.340      0.480      0.398      300     
+dog          0.529      0.213      0.304      300     
+
+Matriz de confusion guardada en: C:\Users\Danie\OneDrive\Documentos\MUAR\5_Inteligencia Artificial\Trabajo Imagenes\Ejercicio1_kNN\knn_matriz_confusion.png
