@@ -15,7 +15,7 @@ clear; clc; close all;
 % --- 1. CARGA OFICIAL DE DATOS (NO MODIFICAR SALVO 'plano' / 'imagen') ---
 formato = 'plano'; % Usa 'plano' para KNN, Bayes y MLP | Usa 'imagen' para CNN
 
-if isfolder('utils'), addpath('utils'); else, addpath(fullfile('..','utils')); end % cargar_datos.m y evaluar.m estan en utils/ (ejecutar desde la raiz del repo)
+if isfolder('utils'), addpath('utils'); else, addpath(fullfile('..','utils')); end % cargar_datos.m y evaluar.m estan en utils/ 
 [X_train, y_train, X_val, y_val, X_test, y_test, class_names] = cargar_datos(formato);
 
 % Ya tienes disponibles estas variables listas para usar:
