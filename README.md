@@ -6,7 +6,7 @@ Cuatro clasificadores (KNN, Naive Bayes, MLP y CNN) en MATLAB sobre un subconjun
 
 | Ejercicio | Método | Script | Responsable |
 |---|---|---|---|
-| — | Partición y paquete base | `utils/cargar_datos.m`, `data/particion.mat`, `plantilla_base.m` | Dani |
+| — | Partición y paquete base | `utils/cargar_datos.m`, `utils/plantilla_base.m`, `data/particion.mat` | Dani |
 | 1 | K-Nearest Neighbors | `ex1_knn.m` | Dani |
 | 2 | Naive Bayes Gaussiano | `ex2_bayes.m` | Jaime |
 | 3 | Perceptrón multicapa (MLP) | `ex3_mlp.m` | Estel |
@@ -14,23 +14,24 @@ Cuatro clasificadores (KNN, Naive Bayes, MLP y CNN) en MATLAB sobre un subconjun
 
 ## Estructura
 
-```
+```text
 ├── README.md
 ├── .gitignore
-├── plantilla_base.m          plantilla común: copiar dentro de la carpeta de cada ejercicio
 ├── fase2_reentrenar.m        reentrena los 4 modelos con las 12.000 imágenes
 ├── fase3_predecir.m          predice sobre cifar_test.mat y genera resultados.mat
-├── Trabajo_2.docx            decisiones metodológicas y normas del equipo
+├── Trabajo 2.docx            decisiones metodológicas y normas del equipo
 │
 ├── data/
 │   ├── cifar_subset.mat      dataset (12000×32×32×3 uint8)
 │   ├── particion.mat         índices oficiales Train/Val/Test (semilla 42)
 │   └── cifar_test.mat        test final sin etiquetas (se publica 24 h antes del examen)
+│
 ├── utils/
 │   ├── cargar_datos.m        carga, normaliza a [0, 1] y parte los datos
-│   └── evaluar.m             métricas y matriz de confusión (proporcionado por el profesorado)
+│   ├── evaluar.m             métricas y matriz de confusión (proporcionado por el profesorado)
+│   └── plantilla_base.m      plantilla común: copiar dentro de la carpeta de cada ejercicio
 │
-├── ex1_knn/                  (misma estructura, prefijo ex2_)
+├── ex1_knn/                  (misma estructura, prefijo ex1_)
 │   └── resultados/           figuras .png, salida de consola .txt, tablas .csv
 ├── ex2_bayes/                (misma estructura, prefijo ex2_)
 │   └── resultados/           figuras .png, salida de consola .txt, tablas .csv
@@ -39,7 +40,6 @@ Cuatro clasificadores (KNN, Naive Bayes, MLP y CNN) en MATLAB sobre un subconjun
 └── ex4_cnn/                  (misma estructura, prefijo ex4_)
     └── resultados/           figuras .png, salida de consola .txt, tablas .csv
 ```
-
 
 ## Requisitos
 
@@ -53,10 +53,9 @@ Cuatro clasificadores (KNN, Naive Bayes, MLP y CNN) en MATLAB sobre un subconjun
 
 ## Cómo ejecutar
 
-1. Clona el repo y abre en MATLAB la carpeta correcta como carpeta actual: **la carpeta del ejercicio** (por ejemplo, `ex3_mlp/`) para trabajar en un ejercicio, o **la raíz** para la plantilla y las Fases 2 y 3. Los scripts buscan `utils/` con rutas relativas y no funcionan desde otra carpeta.
-2. Ejecuta `plantilla_base.m`. Si todo está bien, se para con el mensaje *"Plantilla conectada correctamente…"*. Si en cambio sale el error de checksum, no estás usando el `particion.mat` oficial.
+1. Clona el repo y abre en MATLAB la carpeta correcta como carpeta actual: **la carpeta del ejercicio** (por ejemplo, `ex3_mlp/`) para trabajar en un ejercicio, **`utils/`** para comprobar la plantilla, o **la raíz** para las Fases 2 y 3. Los scripts buscan `utils/` y `data/` con rutas relativas y no funcionan desde otra carpeta.
+2. Ejecuta `utils/plantilla_base.m`. Si todo está bien, se para con el mensaje *"Plantilla conectada correctamente…"*. Si en cambio sale el error de checksum, no estás usando el `particion.mat` oficial.
 3. Orden del trabajo:
-
 
 | Fase | Qué se hace | Scripts | Para qué |
 |---|---|---|---|
@@ -66,15 +65,15 @@ Cuatro clasificadores (KNN, Naive Bayes, MLP y CNN) en MATLAB sobre un subconjun
 
 ## Normas del equipo
 
-Están resumidas aquí. El detalle y la justificación están en `Trabajo_2.docx`.
+Están resumidas aquí. El detalle y la justificación están en `Trabajo 2.docx`.
 
-- **No se tocan** `utils/cargar_datos.m`, `utils/evaluar.m`, `data/particion.mat` ni `data/cifar_subset.mat`. Si hace falta cambiar algo de ellos, se decide en equipo y se hace en un commit aparte.
-- Cada ejercicio tiene su carpeta `exN_*/`, todas las funciones del ejercicio van en esa misma carpeta, son una **copia de `plantilla_base.m`**, y su nombre empieza por el número del ejercicio (`ex1_`, `ex2_`, `ex3_`, `ex4_`; por ejemplo, `ex3_entrenar.m`): las Fases 2 y 3 añaden las cuatro carpetas al path, y dos funciones con el mismo nombre chocarían. Usa `formato = 'plano'` para KNN, Bayes y MLP, y `'imagen'` para la CNN. Tu código va solo en el bloque 2, y `evaluar.m` se llama una sola vez, al final, sobre Test.
+- **No se tocan** `utils/cargar_datos.m`, `utils/evaluar.m`, `utils/plantilla_base.m`, `data/particion.mat` ni `data/cifar_subset.mat`. Si hace falta cambiar algo de ellos, se decide en equipo y se hace en un commit aparte.
+- Cada ejercicio tiene su carpeta `exN_*/`, todas las funciones del ejercicio van en esa misma carpeta, son una **copia de `utils/plantilla_base.m`**, y su nombre empieza por el número del ejercicio (`ex1_`, `ex2_`, `ex3_`, `ex4_`; por ejemplo, `ex3_entrenar.m`): las Fases 2 y 3 añaden las cuatro carpetas al path, y dos funciones con el mismo nombre chocarían. Usa `formato = 'plano'` para KNN, Bayes y MLP, y `'imagen'` para la CNN. Tu código va solo en el bloque 2, y `evaluar.m` se llama una sola vez, al final, sobre Test.
 - Los hiperparámetros se eligen **solo con Validation**. Para elegir se mira la accuracy. Precision, Recall y F1 sirven para analizar los errores.
 - Una diferencia de menos de ~2 pp cuenta como empate, y en caso de empate gana el modelo más simple. En MLP y CNN, las configuraciones finalistas se repiten con las semillas 42, 43 y 44.
 - El **PCA se ajusta solo sobre `X_train`**, y Validation y Test se proyectan con `mu` y `coeff`.
 - Las etiquetas categóricas se crean con `categorical(y, 1:6)`, porque `evaluar.m` exige categorías `'1'`…`'6'`.
-- Antes de pedir código a un asistente de IA, pásale el link del repositorio, el enunciado de tu ejercicio y `plantilla_base.m`.
+- Antes de empezar a desarrollar cualquier script o consultar soporte externo, parte siempre de la estructura del repositorio, `Trabajo 2.docx` (protocolo metodológico y decisiones previas), el enunciado del ejercicio y `utils/plantilla_base.m`.
 
 ## Qué subir de cada ejercicio
 
