@@ -33,17 +33,247 @@ if isfolder('utils'), addpath('utils'); else, addpath(fullfile('..','utils')); e
 % Regla importante: entrena con X_train/y_train y elige hiperparametros
 % mirando solo X_val/y_val. No uses X_test hasta el bloque 3 final.
 
+%comprobamos dimensiones
+disp('Dimensiones X_train:');
+disp(size(X_train));
+disp('Dimensiones X_val:');
+disp(size(X_val));
+disp('Dimensiones Y_train:');
+disp(size(y_train));
+disp('Tipo de dato X_train');
+disp(class(X_train));
+disp('Valor minimo X_train');
+disp(min(X_train(:)));
+disp('Valor máximo X_train');
+disp(max(X_train(:)));
+disp('Valores únicos y_train');
+disp(unique(y_train));
+disp('Categorías');
+disp(unique(class_names));
 
+
+
+
+
+%% Preparacion de etiquetas
+
+Y_train_cat = categorical(y_train(:));
+Y_val_cat = categorical(y_val(:));
+Y_test_cat = categorical(y_test(:));
+
+%% Declaramos capas de la red neuronal
+filterSize = 3;
+numFilters = 16;
+poolSize= [2,2];
+stride=2;
+probability=0.5;
+learningRate=0.001;
+optimizer = 'adam';
+maxEpochs = 150;
+miniBatchSize = 64;
+validationFrequency = floor(size(X_train,4)/miniBatchSize);
+ValidationPatience=15;
+learnRateSchedule = 'piecewise';
+learnRateDropPeriod = 30 ;
+learnRateDropFactor = 0.5;
+rng(43);
+layers = [
+    %primer bloque
+    imageInputLayer(size(X_train, 1:3), 'Normalization', 'none')
+    convolution2dLayer(filterSize, numFilters,'Padding','same','Stride',1);
+    batchNormalizationLayer();
+    reluLayer;
+    maxPooling2dLayer(poolSize, 'Stride', stride)
+    %segundo bloque
+    convolution2dLayer(filterSize, numFilters*2,'Padding','same','Stride',1);
+    batchNormalizationLayer();
+    reluLayer;
+    maxPooling2dLayer(poolSize, 'Stride', stride)
+    % Tercer bloque
+    convolution2dLayer(filterSize,numFilters*4, 'Padding', 'same', 'Stride', 1)
+    batchNormalizationLayer()
+    reluLayer()
+    maxPooling2dLayer(poolSize, 'Stride', stride)
+    % cuarto bloque
+    convolution2dLayer(filterSize,numFilters*8, 'Padding', 'same', 'Stride', 1)
+    batchNormalizationLayer()
+    reluLayer()
+    maxPooling2dLayer(poolSize, 'Stride', stride)
+    %regularización
+    dropoutLayer(probability)
+    % Clasificacion
+    fullyConnectedLayer(numel(class_names));
+    softmaxLayer();
+    classificationLayer()
+    ];
+analyzeNetwork(layers, TargetUsage="trainNetwork");
+options=trainingOptions(optimizer, ...
+    'InitialLearnRate' , learningRate, ...
+    'MaxEpochs' ,maxEpochs, ...
+    'MiniBatchSize', miniBatchSize, ...
+    'Shuffle','every-epoch', ... 
+    'ValidationData', {X_val, Y_val_cat},...
+    'ValidationFrequency',validationFrequency,...
+    'ValidationPatience', ValidationPatience, ...
+    'OutputNetwork', 'best-validation', ...
+    'Plots', 'training-progress',...
+    'Verbose', true, ...
+    'LearnRateSchedule', learnRateSchedule, ...
+    'LearnRateDropPeriod', learnRateDropPeriod, ...
+    'LearnRateDropFactor', learnRateDropFactor); 
+
+
+%% Data Augmentation
+
+augmenter = imageDataAugmenter( ...
+    'RandXReflection', true, ...
+    'RandXTranslation', [-3 3],...
+    'RandYTranslation', [-3 3],...
+    'RandRotation', [-10 10],...
+    'FillValue', 0.5);
+
+augTrain=augmentedImageDatastore([32 32], X_train, Y_train_cat, 'DataAugmentation', augmenter);
+
+%% Entrenamiento de la CNN
+
+rng(43);
+
+tic;
+
+[net, info] = trainNetwork(augTrain, layers, options);
+
+trainingTime = toc;
+
+disp('Tiempo de entrenamiento en segundos:');
+disp(trainingTime);
+
+save('cnn_modelo3_43.mat', 'net', 'info', ...
+    'trainingTime', 'options', 'layers', 'augmenter');
+
+
+%% Evaluacion sobre Validation
+
+[y_pred_val, scores_val] = classify(net, X_val);
+
+accuracy_val = mean(y_pred_val == Y_val_cat) * 100;
+
+disp('Accuracy de validacion (%):');
+disp(accuracy_val);
+
+%% Graficas de entrenamiento
+
+iteraciones = 1:numel(info.TrainingLoss);
+
+% Iteraciones en las que se ha realizado la validacion
+idx_val = find(~isnan(info.ValidationLoss));
+
+figure;
+
+% Grafica de Accuracy
+subplot(2,1,1);
+plot(iteraciones, info.TrainingAccuracy);
+hold on;
+plot(idx_val, info.ValidationAccuracy(idx_val), ...
+    'r-o', 'LineWidth', 1.5);
+xlabel('Iteraciones');
+ylabel('Accuracy (%)');
+title('Evolucion de la Accuracy');
+legend('Training', 'Validation');
+grid on;
+
+% Grafica de Loss
+subplot(2,1,2);
+plot(iteraciones, info.TrainingLoss);
+hold on;
+plot(idx_val, info.ValidationLoss(idx_val), ...
+    'r-o', 'LineWidth', 1.5);
+xlabel('Iteraciones');
+ylabel('Loss');
+title('Evolucion de la Loss');
+legend('Training', 'Validation');
+grid on;
+
+saveas(gcf, 'curvas_CNN3_43.png');
+
+%% Matriz de confusion sobre Validation
+
+[y_pred_val, scores_val] = classify(net, X_val);
+
+figure;
+
+cm = confusionchart(Y_val_cat, y_pred_val);
+
+cm.Title = 'Matriz de confusion - CNN 3_43';
+cm.RowSummary = 'row-normalized';
+cm.ColumnSummary = 'column-normalized';
+saveas(cm, 'confusionchart_CNN3_43.png');
+
+%% CNN1 una capa
+%% CNN2 dos capas
+%% CNN3 tres capas
+%% CNN4 tres capas sin data augmentation
+%% CNN5 tres capas ,recuperamos data augmentation y bajamos probability a 0.25
+%% CNN6 tres capas ,recuperamos data augmentation y bajamos probability a 0.6
+%% CNN7 tres capas ,recuperamos data augmentation  y aumentamos los filtros a 24
+%% CNN8 tres capas ,recuperamos data augmentation  aumentamos los filtros a 24 reducimos el ratio de aprendizaje a 0.0005
+%% CNN7_seed 43 recuperamos valores y hacemos entrenamiento estabilidad
+%% CNN7_seed 44 recuperamos valores y hacemos entrenamiento estabilidad
+%% CNN3_seed 43 recuperamos valores y hacemos entrenamiento estabilidad
+
+
+
+%%% Resultados del entrenamiento
+
+
+
+totalIterations = numel(info.TrainingLoss);
+totalEpochs = ceil(totalIterations / validationFrequency);
+
+bestIteration = info.OutputNetworkIteration;
+bestEpoch = ceil(bestIteration / validationFrequency);
+
+disp('Iteraciones realizadas:');
+disp(totalIterations);
+
+disp('Epocas realizadas:');
+disp(totalEpochs);
+
+disp('Mejor iteracion:');
+disp(bestIteration);
+
+disp('Mejor epoca:');
+disp(bestEpoch);
+
+disp('Loss de validacion del modelo devuelto:');
+disp(info.FinalValidationLoss);
+
+disp('Accuracy de validacion (%):');
+disp(info.FinalValidationAccuracy);
+
+disp('Tiempo de entrenamiento (segundos):');
+disp(trainingTime);
 
 % =========================================================================
+%%
 
+% --- 3. EVALUACION FINAL SOBRE TEST ---
 
-% --- 3. EVALUACION FINAL SOBRE TEST (EJECUTAR UNA SOLA VEZ AL FINAL) ---
-% Sustituye [] por el vector [1800x1] de predicciones de tu modelo ganador sobre X_test:
-y_pred_test = [];
-scores_test = []; % Opcional: matriz de probabilidades/scores de predict (o dejar [])
+S = load('cnn_modelo7.mat');
+net_final = S.net;
+
+tic;
+
+[y_pred_test, scores_test] = classify(net_final, X_test);
+
+inferenceTime = toc;
+
+y_pred_test = str2double(string(y_pred_test));
 
 assert(~isempty(y_pred_test), ...
-    'Plantilla conectada correctamente. Ahora escribe tu ejercicio en el bloque 2 y rellena y_pred_test.');
+    'No se han generado predicciones.');
 
 evaluar(y_test, y_pred_test, scores_test, class_names);
+
+disp('Tiempo de inferencia (segundos):');
+disp(inferenceTime);
+
